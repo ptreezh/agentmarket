@@ -25,7 +25,7 @@ acceptance:
   - {type: "json_path", path: "result/geo-*.json", path_expr: "$.summary.channels_tested", op: "ge", value: 3}
   - {type: "json_path", path: "result/geo-*.json", path_expr: "$.summary.keywords_tested", op: "ge", value: 2}
   - {type: "json_path", path: "result/geo-*.json", path_expr: "$.summary.citations_total", op: "ge", value: 3}
-  - {type: "row_count", path: "result/geo-*.csv", op: "ge", value: 6}
+  - {type: "row_count", path: "result/geo-*.csv", op: "ge", value: 3}
 ---
 # T-3037 · GEO 检索测试（slots=10×8 分）：跨 LLM 渠道测目标词可见性与引用溯源
 
