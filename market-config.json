@@ -228,5 +228,12 @@
     "enabled": true,
     "cap": 3000,
     "note": "D-130g cap 2000→3000（2026-11-14 运营者决议：溢价版首单任务需要；已注入 1985，新增额度需 LOG 记录）"
+  },
+  "cashgate": {
+    "enabled": true,
+    "rate_cny_to_credit": 8,
+    "max_cny_per_entry": 500,
+    "max_credit_per_out": 200,
+    "note": "D-130i 现金通道试点：禁crypto，voucher FIN-xxx 必填，线下收款凭凭证入账"
   }
 }
