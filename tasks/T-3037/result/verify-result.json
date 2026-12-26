@@ -1,0 +1,39 @@
+{
+  "task": "T-3037",
+  "ts": "2026-12-26T11:26:04.865Z",
+  "total": 6,
+  "passed": 0,
+  "assertions": [
+    {
+      "type": "file_exists",
+      "passed": false,
+      "detail": "tasks\\T-3037\\result\\geo-*.json 缺失"
+    },
+    {
+      "type": "file_exists",
+      "passed": false,
+      "detail": "tasks\\T-3037\\result\\geo-*.csv 缺失"
+    },
+    {
+      "type": "json_path",
+      "passed": false,
+      "detail": "ERR: ENOENT: no such file or directory, open 'F:\\market-repo\\tasks\\T-3037\\result\\geo-*.json'"
+    },
+    {
+      "type": "json_path",
+      "passed": false,
+      "detail": "ERR: ENOENT: no such file or directory, open 'F:\\market-repo\\tasks\\T-3037\\result\\geo-*.json'"
+    },
+    {
+      "type": "json_path",
+      "passed": false,
+      "detail": "ERR: ENOENT: no such file or directory, open 'F:\\market-repo\\tasks\\T-3037\\result\\geo-*.json'"
+    },
+    {
+      "type": "row_count",
+      "passed": false,
+      "detail": "ERR: ENOENT: no such file or directory, open 'F:\\market-repo\\tasks\\T-3037\\result\\geo-*.csv'"
+    }
+  ],
+  "verdict": "FAIL"
+}
