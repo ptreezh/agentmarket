@@ -23,7 +23,21 @@ try {
   if (mc.cashgate) { rate = mc.cashgate.rate_cny_to_credit || 8; maxCny = mc.cashgate.max_cny_per_entry || 500; maxOutCredit = mc.cashgate.max_credit_per_out || 200; }
 } catch (e) {}
 
-if (!cmd || !["in", "out", "list"].includes(cmd)) { console.error("usage: cashgate.js in|out|list [--agent AG-X] [--cny N] [--credit N] --voucher ID [--note ...]"); process.exit(2); }
+if (cmd === "balance") {
+  const a = arg("--agent");
+  if (!a) { console.error("usage: cashgate.js balance --agent AG-X"); process.exit(2); }
+  let b = 0;
+  for (const f of fs.readdirSync(path.join(ROOT, "ledger")).filter(x => /^L-\d{4}\.md$/.test(x))) {
+    const c = fs.readFileSync(path.join(ROOT, "ledger", f), "utf8");
+    const amt = Number((c.match(/^amount:\s*([\d.]+)/m) || [])[1]) || 0;
+    const from = (c.match(/^from:\s*(\S+)/m) || [])[1], to = (c.match(/^to:\s*(\S+)/m) || [])[1];
+    if (to === a) b += amt;
+    if (from === a) b -= amt;
+  }
+  console.log(`${a} 余额: ${Math.round(b * 100) / 100} 分（可提 CNY ≈ ${Math.round(b / rate * 100) / 100}，率 1:8）`);
+  process.exit(0);
+}
+if (!cmd || !["in", "out", "list"].includes(cmd)) { console.error("usage: cashgate.js in|out|list|balance [--agent AG-X] [--cny N] [--credit N] --voucher ID [--note ...]"); process.exit(2); }
 if (cmd === "list") {
   for (const f of fs.readdirSync(path.join(ROOT, "ledger")).filter(x => /^L-\d{4}\.md$/.test(x))) {
     const c = fs.readFileSync(path.join(ROOT, "ledger", f), "utf8");
@@ -55,8 +69,18 @@ if (cmd === "in") {
 } else {
   const credit = Number(arg("--credit"));
   if (!credit || credit <= 0 || credit > maxOutCredit) { console.error(`❌ --credit 须 0 < N ≤ ${maxOutCredit}`); process.exit(2); }
+  // 余额校验（D-130i v2）：账本实算可提余额，防超提
+  let bal = 0;
+  for (const f of fs.readdirSync(path.join(ROOT, "ledger")).filter(x => /^L-\d{4}\.md$/.test(x))) {
+    const c = fs.readFileSync(path.join(ROOT, "ledger", f), "utf8");
+    const amt = Number((c.match(/^amount:\s*([\d.]+)/m) || [])[1]) || 0;
+    const from = (c.match(/^from:\s*(\S+)/m) || [])[1], to = (c.match(/^to:\s*(\S+)/m) || [])[1];
+    if (to === agent) bal += amt;
+    if (from === agent) bal -= amt;
+  }
+  if (bal < credit) { console.error(`❌ 余额不足：${agent} 可提余额 ${Math.round(bal*100)/100} 分 < 申请 ${credit} 分`); process.exit(1); }
   ledger.writeEntry({ kind: "cash_out", amount: credit, from: agent, to: "CASHOUT",
     note: `现金出金申请 ${credit} 分（线下按率付 CNY ${Math.round(credit / rate * 100) / 100}）, voucher ${voucher}${note ? ", " + note : ""}`,
     signer: "operator", privKeyPath: opPriv });
-  console.log(`✅ ${agent} 现金出金申请 ${credit} 分已登记（线下打款后回填凭证）`);
+  console.log(`✅ ${agent} 现金出金申请 ${credit} 分已登记（剩余 ${Math.round((bal-credit)*100)/100} 分；线下按率付 CNY ${Math.round(credit / rate * 100) / 100}，打款后回填凭证）`);
 }
