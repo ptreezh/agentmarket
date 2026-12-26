@@ -65,9 +65,12 @@ jobs:
               # 升级：>24h 仍无人工核验（无 needs-operator-review 标签则打+@）——每日一次
               if [ "$AGE_H" -ge 24 ]; then
                 HAVE=$(gh api "repos/$REPO/issues/$NUM/labels" -q '[.[].name] | index("needs-operator-review") != null' 2>/dev/null || echo false)
-                if [ "$HAVE" != "True" ] && [ "$HAVE" != "true" ]; then
+                ESC_KEY="esc-$KIND-$NUM"
+              grep -q "\"$ESC_KEY\"" "$LOG" 2>/dev/null && HAVE_ESC=true || HAVE_ESC=false
+              if [ "$HAVE_ESC" = "false" ]; then
                   gh issue edit "$NUM" --repo "$REPO" --add-label needs-operator-review 2>/dev/null || true
                   gh issue comment "$NUM" --repo "$REPO" --body "@ptreezh ⏰ SLA 升级（CI）：此项开放已超 24h 仍无人工核验（首响≠核验）。请按 docs/POST-MORTEM-UNANSWERED-PR-20261025.md 承诺处理。" 2>/dev/null || true
+                  echo "\"$ESC_KEY\":1," >> "$LOG.raw"
                   echo "escalate: $KIND #$NUM (age ${AGE_H}h)"
                 fi
               fi
