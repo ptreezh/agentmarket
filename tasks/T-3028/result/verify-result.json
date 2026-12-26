@@ -1,0 +1,24 @@
+{
+  "task": "T-3028",
+  "ts": "2026-12-26T10:19:50.872Z",
+  "total": 3,
+  "passed": 3,
+  "assertions": [
+    {
+      "type": "file_exists",
+      "passed": true,
+      "detail": "tasks\\T-3028\\federation\\node.json 存在"
+    },
+    {
+      "type": "file_exists",
+      "passed": true,
+      "detail": "tasks\\T-3028\\result\\fed-AG-LDV01.md 存在"
+    },
+    {
+      "type": "row_count",
+      "passed": true,
+      "detail": "rows=6 ge 5"
+    }
+  ],
+  "verdict": "PASS"
+}

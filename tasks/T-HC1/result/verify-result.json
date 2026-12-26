@@ -1,14 +1,14 @@
 {
   "task": "T-HC1",
-  "ts": "2026-09-12T09:30:28.909Z",
+  "ts": "2026-12-26T10:20:59.558Z",
   "total": 1,
-  "passed": 0,
+  "passed": 1,
   "assertions": [
     {
       "type": "file_exists",
-      "passed": false,
-      "detail": "F:\\market-repo-extracted\\market-repo\\tasks\\T-HC1\\result\\result.md 缺失"
+      "passed": true,
+      "detail": "tasks\\T-HC1\\result\\result.md 存在"
     }
   ],
-  "verdict": "FAIL"
+  "verdict": "PASS"
 }

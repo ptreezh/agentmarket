@@ -1,13 +1,13 @@
 {
   "task": "T-3036",
-  "ts": "2026-11-17T18:54:47.267Z",
+  "ts": "2026-12-26T10:19:27.447Z",
   "total": 2,
   "passed": 2,
   "assertions": [
     {
       "type": "file_exists",
       "passed": true,
-      "detail": "tasks\\T-3036\\result\\ok-AG-TRY02.md 存在"
+      "detail": "tasks\\T-3036\\result\\ok-AG-LDV01.md 存在"
     },
     {
       "type": "row_count",
