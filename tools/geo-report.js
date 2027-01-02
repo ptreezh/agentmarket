@@ -43,9 +43,9 @@ const ci = n => n ? "±" + Math.round(49 / Math.sqrt(n) * 10) / 10 + "% (95% CI,
 let md = `# GEO 轮次报告 · ${cl} / ${taskId}\n\n`;
 md += `- 生成: ${new Date().toISOString()}（tools/geo-report.js 全自动，零人工）\n`;
 md += `- Probe 收到: **${probes.length}** ｜ 解析成功: ${valid.length} ｜ 发布者驳回槽: ${rejectedSlots}\n`;
-md += `- 覆盖声明: 试点样本量下提及率为趋势级观测（95% CI 半宽约 ±30%@p=0.5），非司法级证明\n`;
+md += `- 覆盖声明: 试点样本量下 AI 可见度率为趋势级观测（对标白皮书口径：品牌在 AI 答案中被提及/引用的比率）（95% CI 半宽约 ±30%@p=0.5），非司法级证明\n`;
 md += `- 词表以匿名代号披露（词1/词2…），映射表客户自持\n\n`;
-md += `## 提及率（按词）\n\n| 检索词代号 | probe 数 | 提及 | 提及率 | 置信 |\n|---|---|---|---|---|\n`;
+md += `## AI 可见度率（AI Visibility Rate · 按词）\n\n| 检索词代号 | probe 数 | 提及 | 提及率 | 置信 |\n|---|---|---|---|---|\n`;
 for (const k of kwNames) {
   const s = mentionByKw[k];
   md += `| ${k.replace(/^词?(\d*)$/, "词$1") || k} | ${s.n} | ${s.hit} | ${Math.round(s.hit / s.n * 100)}% | ${ci(s.n)} |\n`;
