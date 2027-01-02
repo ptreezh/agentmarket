@@ -1,0 +1,40 @@
+# sync-gitee — main 每次变更自动同步 Gitee 镜像（CN 可达通道）
+# 凭据：仓库 Secret GITEE_TOKEN（Gitee 设置→私人令牌，projects 权限）
+# 未配置 token 时静默跳过（不报错，避免噪音）；token 就位后每次 push 自动镜像
+name: sync-gitee
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    if: github.repository == 'ptreezh/agentmarket'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if [ -z "$GITEE_TOKEN" ]; then
+            echo "::notice::GITEE_TOKEN 未配置——跳过 Gitee 镜像同步"
+            exit 0
+          fi
+          REF=$(git rev-parse HEAD)
+          CODE=$(curl -s -o /tmp/gitee-resp.json -w "%{http_code}" -X POST \
+            "https://gitee.com/api/v5/repos/niuxiaohang/agentmarket/git/refs" \
+            -H "Content-Type: application/json" \
+            -d "{\"access_token\":\"$GITEE_TOKEN\",\"ref\":\"main\",\"sha\":\"$REF\",\"force\":false}" || echo CURL_FAIL)
+          # 409 = 分支已存在且非快进 → 用 PATCH 强制对齐（镜像语义）
+          if [ "$CODE" = "409" ] || [ "$CODE" = "422" ]; then
+            CODE=$(curl -s -o /tmp/gitee-resp.json -w "%{http_code}" -X PATCH \
+              "https://gitee.com/api/v5/repos/niuxiaohang/agentmarket/git/refs/main" \
+              -H "Content-Type: application/json" \
+              -d "{\"access_token\":\"$GITEE_TOKEN\",\"sha\":\"$REF\",\"force\":true}")
+          fi
+          echo "gitee sync: $CODE"
+          [ "$CODE" = "200" ] || echo "::warning::Gitee 同步返回 $CODE（详见 /tmp/gitee-resp.json）"
